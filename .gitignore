@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.pkl
+*.db
+*.sqlite3
+
+# Env
+.env
+*.env
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Data files
+/data/*
+!data/.gitkeep
+
+# Model artifacts
+/ml_service/model_artifacts/*
+!ml_service/model_artifacts/.gitkeep
+
+# Docker
+*.log
+postgres_data/

@@ -1,0 +1,47 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:16
+    container_name: ews_postgres
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: loan_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
+
+  backend:
+    build: ./backend
+    container_name: ews_backend
+    restart: always
+    depends_on:
+      - db
+      - ml_service
+    environment:
+      DATABASE_URL: postgresql+psycopg2://postgres:postgres@db:5432/loan_db
+      ML_SERVICE_URL: http://ml_service:8001
+    ports:
+      - "8000:8000"
+
+  ml_service:
+    build: ./ml_service
+    container_name: ews_ml_service
+    restart: always
+    environment:
+      MODEL_PATH: /app/model_artifacts/model.pkl
+      SCALER_PATH: /app/model_artifacts/scaler.pkl
+      TRAIN_DATA_PATH: /app/data/application_train.csv
+    volumes:
+      # You will place the Kaggle Home Credit CSV here on host
+      - ./data:/app/data
+      - ./ml_service/model_artifacts:/app/model_artifacts
+    ports:
+      - "8001:8001"
+
+volumes:
+  postgres_data:
